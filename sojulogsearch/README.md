@@ -78,8 +78,8 @@ With the Debian/Ubuntu package, soju creates the log directories as `drwxr-x---`
 ### 2. Get the code
 
 ```bash
-git clone https://github.com/adieball/sojulogsearch.git
-cd sojulogsearch
+git clone https://github.com/adieball/Fuelrats-Tools.git
+cd Fuelrats-Tools/sojulogsearch
 ```
 
 ### 3. Configure
@@ -162,7 +162,7 @@ Open `https://logs.example.org` and log in with your soju username and password.
 ## Updating
 
 ```bash
-cd sojulogsearch
+cd Fuelrats-Tools/sojulogsearch
 git pull
 ./deploy.sh
 ```

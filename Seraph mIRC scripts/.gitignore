@@ -1,0 +1,9 @@
+# Ignore everything...
+*
+# ...but descend into directories
+!*/
+# ...and track only mIRC scripts, Markdown, PNG screenshots (plus this file)
+!*.mrc
+!*.md
+!*.png
+!.gitignore
