@@ -1,7 +1,7 @@
 # FR_API – CMDR-Lookup
 
 Findet heraus, ob ein CMDR schon einmal Client bei den Fuel Rats war: Eckdaten der früheren Fälle plus Link zum Paperwork.
-Nachbau nur dieser einen Funktion aus dem [Dispatch Message Board](https://github.com/adieball/FuelRats_Dispatch_Message_Board), ohne IRC-Bridge. Es braucht also keinen TCP-Server im IRC-Client.
+Läuft eigenständig, ohne IRC-Bridge. Es braucht also keinen TCP-Server im IRC-Client.
 
 Es gibt zwei Wege, die dieselbe Logik (`lib/lookup.mjs`) nutzen:
 
@@ -16,13 +16,9 @@ Keine Abhängigkeiten, nur Node.js ab Version 18.
 cp config.example.json config.json
 ```
 
-In `config.json` die OAuth-`clientId` eintragen. Das ist derselbe Wert wie `VITE_CLIENT_ID` in der `.env` des Dispatch Boards.
-Der Login funktioniert nur, wenn die Redirect-URI `http://localhost:<port>/callback` für diese Client-ID bei Fuel Rats hinterlegt ist. Deshalb ist der `port` einstellbar (Standard 5173, wie der Vite-Dev-Server des Dispatch Boards).
+In `config.json` die OAuth-`clientId` eintragen.
 
-Die Client-ID entsteht nicht beim Login, der Login setzt sie voraus. Sie gehört zu einer bei Fuel Rats registrierten Anwendung. Woher nehmen:
-
-- Aus dem Dispatch Board: dort auf Anmelden klicken und in der Adresszeile der Fuel-Rats-Seite `client_id=…` ablesen (und `redirect_uri=…`, das sollte `http://localhost:5173/callback` sein). Weil FR_API denselben Port nutzt, passt die Redirect-URI.
-- Oder eine eigene Anwendung bei Fuel Rats Tech registrieren lassen.
+Die Client-ID bekommst du nicht beim Login, der Login setzt sie voraus. Sie gehört zu einer bei den Fuel Rats registrierten Anwendung, und die musst du dir selbst beim Fuel Rats Tech Team besorgen. Gib dabei als Redirect-URI `http://localhost:<port>/callback` an, also mit dem Standard-Port `http://localhost:5173/callback`. Der Login funktioniert nur, wenn genau diese Redirect-URI für deine Client-ID hinterlegt ist. Wenn du einen anderen Port brauchst, stell ihn in `config.json` unter `port` ein und lass die Redirect-URI entsprechend eintragen.
 
 Die Seite muss über `npm start` laufen. Direkt als Datei geöffnet (`file://…`) funktioniert sie nicht.
 
