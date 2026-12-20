@@ -1,0 +1,21 @@
+:root { color-scheme: light dark; --accent: #d65050; --muted: #888; --card: rgba(127,127,127,.08); }
+* { box-sizing: border-box; }
+body { font: 15px/1.45 system-ui, -apple-system, sans-serif; max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 1.4rem; }
+#auth { display: flex; gap: .5rem; align-items: center; color: var(--muted); }
+button { font: inherit; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--muted); background: transparent; cursor: pointer; }
+button[type=submit], #login { background: var(--accent); color: #fff; border-color: var(--accent); }
+input[type=search], input[type=password] { font: inherit; padding: .45rem .6rem; border-radius: 6px; border: 1px solid var(--muted); min-width: 18rem; }
+form { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
+#manual-token { margin-top: 1rem; color: var(--muted); }
+#status { color: var(--muted); min-height: 1.4em; }
+#status.error { color: var(--accent); }
+.case { background: var(--card); border-radius: 8px; padding: .8rem 1rem; margin: .7rem 0; }
+.case h2 { font-size: 1.05rem; margin: 0 0 .4rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.badge { font-size: .75rem; padding: .05rem .45rem; border-radius: 4px; border: 1px solid var(--muted); }
+.badge.cr { border-color: var(--accent); color: var(--accent); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; white-space: pre-wrap; }
+footer { margin-top: 2rem; font-size: .85rem; color: var(--muted); }

@@ -1,0 +1,19 @@
+{
+  "name": "fr-api",
+  "version": "0.1.0",
+  "description": "CMDR-Lookup über die Fuel Rats API: war ein CMDR schon mal Client?",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "bin": {
+    "cmdr-lookup": "bin/cmdr-lookup.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "lookup": "node bin/cmdr-lookup.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.3"
+  }
+}
