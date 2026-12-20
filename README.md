@@ -19,6 +19,13 @@ cp config.example.json config.json
 In `config.json` die OAuth-`clientId` eintragen. Das ist derselbe Wert wie `VITE_CLIENT_ID` in der `.env` des Dispatch Boards.
 Der Login funktioniert nur, wenn die Redirect-URI `http://localhost:<port>/callback` für diese Client-ID bei Fuel Rats hinterlegt ist. Deshalb ist der `port` einstellbar (Standard 5173, wie der Vite-Dev-Server des Dispatch Boards).
 
+Die Client-ID entsteht nicht beim Login, der Login setzt sie voraus. Sie gehört zu einer bei Fuel Rats registrierten Anwendung. Woher nehmen:
+
+- Aus dem Dispatch Board: dort auf Anmelden klicken und in der Adresszeile der Fuel-Rats-Seite `client_id=…` ablesen (und `redirect_uri=…`, das sollte `http://localhost:5173/callback` sein). Weil FR_API denselben Port nutzt, passt die Redirect-URI.
+- Oder eine eigene Anwendung bei Fuel Rats Tech registrieren lassen.
+
+Die Seite muss über `npm start` laufen. Direkt als Datei geöffnet (`file://…`) funktioniert sie nicht.
+
 Ohne Client-ID geht es auch: Token auf der Webseite unter „Token manuell einfügen“ eintragen, oder für die CLI `FR_TOKEN` setzen.
 
 ## Webseite

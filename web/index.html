@@ -16,6 +16,8 @@
     </div>
   </header>
 
+  <p id="auth-msg" class="notice" hidden></p>
+
   <details id="manual-token">
     <summary>Token manuell einfügen</summary>
     <form id="token-form">
@@ -38,6 +40,14 @@
     Ein Treffer bedeutet nur „wahrscheinlich schon mal Client“: client und clientNick sind Freitext, es gibt kein Konto dahinter.
   </footer>
 
+  <script>
+    // Ohne den lokalen Server (Datei direkt im Browser geöffnet) lädt app.js nicht.
+    if (location.protocol === 'file:') {
+      var m = document.getElementById('auth-msg');
+      m.hidden = false;
+      m.textContent = 'Diese Seite muss über den lokalen Server laufen: im Ordner FR_API "npm start" ausführen und dann http://localhost:5173 öffnen.';
+    }
+  </script>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

@@ -28,12 +28,23 @@ function renderAuth() {
   $('logout').hidden = !signedIn;
 }
 
+function showAuthMsg(text) {
+  $('auth-msg').textContent = text;
+  $('auth-msg').hidden = !text;
+}
+
 function login() {
+  if (!config.loaded) {
+    showAuthMsg('Der lokale Server antwortet nicht. Läuft "npm start" noch?');
+    return;
+  }
   if (!config.clientId) {
-    setStatus('Keine clientId in config.json. Token bitte manuell einfügen.', true);
+    showAuthMsg('Für den Login fehlt die OAuth-Client-ID. Trag sie in config.json ein (Vorlage: config.example.json) und starte "npm start" neu. '
+      + 'Alternativ unten einen Token manuell einfügen.');
     $('manual-token').open = true;
     return;
   }
+  showAuthMsg('');
   const state = crypto.randomUUID();
   sessionStorage.setItem(STATE_KEY, state);
   const params = new URLSearchParams({
@@ -152,7 +163,10 @@ async function search(e) {
 }
 
 async function init() {
-  try { config = await (await fetch('/config.json')).json(); } catch { /* Standardwerte */ }
+  try {
+    const r = await fetch('/config.json');
+    if (r.ok) config = { ...(await r.json()), loaded: true };
+  } catch { /* Server nicht erreichbar, login() meldet das */ }
   $('login').addEventListener('click', login);
   $('logout').addEventListener('click', () => { localStorage.removeItem(TOKEN_KEY); renderAuth(); });
   $('token-form').addEventListener('submit', async (e) => {
@@ -162,6 +176,7 @@ async function init() {
     $('token-input').value = '';
     $('manual-token').open = false;
     await setToken(t);
+    showAuthMsg('');
     setStatus('Token gespeichert.');
   });
   $('search').addEventListener('submit', search);

@@ -19,3 +19,4 @@ dl { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; ma
 dt { color: var(--muted); }
 dd { margin: 0; white-space: pre-wrap; }
 footer { margin-top: 2rem; font-size: .85rem; color: var(--muted); }
+.notice { border: 1px solid var(--accent); border-radius: 8px; padding: .7rem 1rem; margin: 1rem 0; }
