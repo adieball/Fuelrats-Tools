@@ -65,6 +65,8 @@ LOGIN_MAX_PER_USER = 5
 USERNAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 DATE_FILE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})\.log$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# soju's fs message store writes these as "[hh:mm:ss] *** Joins: nick (user@host)"
+JOIN_PART_QUIT_RE = re.compile(r"^\[[\d:]+\] \*\*\* (?:Joins|Parts|Quits): ")
 
 
 def _load_secret_key() -> bytes:
@@ -380,13 +382,22 @@ def build_matcher(pattern: str, use_regex: bool, case_sensitive: bool):
     return lambda line: needle in line.lower()
 
 
-def search_file(path: Path, match, context: int):
-    """Search one file; return a list of match-block dicts."""
+def search_file(path: Path, match, context: int, hide_joins_quits: bool = False):
+    """Search one file; return a list of match-block dicts.
+
+    With *hide_joins_quits*, join/part/quit lines are dropped before searching,
+    so they neither match nor show up as context. Line numbers stay those of
+    the file.
+    """
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
-            lines = f.readlines()
+            numbered = list(enumerate(f, start=1))
     except OSError:
         return []
+    if hide_joins_quits:
+        numbered = [(n, line) for n, line in numbered if not JOIN_PART_QUIT_RE.match(line)]
+    linenos = [n for n, _ in numbered]
+    lines = [line for _, line in numbered]
 
     matched = [i for i, line in enumerate(lines) if match(line)]
     if not matched:
@@ -406,9 +417,9 @@ def search_file(path: Path, match, context: int):
         start = max(0, block[0] - context)
         end = min(len(lines), block[-1] + context + 1)
         results.append({
-            "first_match_line": block[0] + 1,
+            "first_match_line": linenos[block[0]],
             "lines": [
-                {"lineno": i + 1, "text": lines[i].rstrip("\n"), "is_match": i in matched_set}
+                {"lineno": linenos[i], "text": lines[i].rstrip("\n"), "is_match": i in matched_set}
                 for i in range(start, end)
             ],
         })
@@ -489,6 +500,7 @@ def api_search():
     selected = data.get("targets") or []
     use_regex = bool(data.get("use_regex", False))
     case_sensitive = bool(data.get("case_sensitive", False))
+    hide_joins_quits = bool(data.get("hide_joins_quits", False))
     date_from = str(data.get("date_from") or "").strip() or None
     date_to = str(data.get("date_to") or "").strip() or None
     try:
@@ -530,7 +542,8 @@ def api_search():
             if time.monotonic() > deadline or total_blocks >= MAX_BLOCKS:
                 truncated = True
                 break
-            blocks = search_file(root / network / target / f"{date}.log", match, context)
+            blocks = search_file(root / network / target / f"{date}.log", match, context,
+                                 hide_joins_quits)
             if blocks:
                 total_blocks += len(blocks)
                 days.append({"date": date, "blocks": blocks})

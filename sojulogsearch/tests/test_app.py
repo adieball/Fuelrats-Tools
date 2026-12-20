@@ -132,6 +132,27 @@ def test_date_filter(client, monkeypatch):
     assert [d["date"] for d in data["results"][0]["days"]] == ["2026-10-02"]
 
 
+def test_hide_joins_quits(client, monkeypatch, logs):
+    (logs / "alice" / "libera" / "#chan" / "2026-10-03.log").write_text(
+        "[08:00:00] *** Joins: dave (dave@host)\n"
+        "[08:00:01] <dave> morning\n"
+        "[08:00:02] *** Parts: dave (dave@host) (bye)\n"
+        "[08:00:03] *** dave is now known as dave_\n"
+        "[08:00:04] *** Quits: dave_ (dave@host) (Quit: zzz)\n",
+        encoding="utf-8")
+    login(client, monkeypatch)
+    token = api_csrf(client)
+    data = search(client, token, query="dave", date_from="2026-10-03").get_json()
+    assert len(data["results"][0]["days"][0]["blocks"][0]["lines"]) == 5
+
+    data = search(client, token, query="dave", date_from="2026-10-03",
+                  hide_joins_quits=True).get_json()
+    lines = data["results"][0]["days"][0]["blocks"][0]["lines"]
+    assert [line["lineno"] for line in lines] == [2, 4]
+    assert all(line["is_match"] for line in lines)
+    assert data["results"][0]["days"][0]["blocks"][0]["first_match_line"] == 2
+
+
 def test_view_and_raw(client, monkeypatch):
     login(client, monkeypatch)
     resp = client.get("/view/libera/%23chan/2026-10-01?line=2&q=hi")

@@ -123,6 +123,7 @@
     <input id="query" type="text" placeholder="Search term or regex..." maxlength="200" autofocus>
     <label class="opt-label"><input type="checkbox" id="opt-regex"> Regex</label>
     <label class="opt-label"><input type="checkbox" id="opt-case"> Case sensitive</label>
+    <label class="opt-label" title="Leave out join, part and quit lines (as matches and as context)"><input type="checkbox" id="opt-hide-jpq"> Hide joins/quits</label>
     <div class="divider"></div>
     <label class="opt-label" title="Lines of context above and below each match">
       Context:
@@ -400,6 +401,7 @@ async function doSearch() {
   const context       = parseInt(document.getElementById('opt-context').value);
   const useRegex      = document.getElementById('opt-regex').checked;
   const caseSensitive = document.getElementById('opt-case').checked;
+  const hideJoinsQuits = document.getElementById('opt-hide-jpq').checked;
   const dateFrom      = document.getElementById('opt-date-from').value;
   const dateTo        = document.getElementById('opt-date-to').value;
 
@@ -411,6 +413,7 @@ async function doSearch() {
         query, targets, context,
         use_regex: useRegex,
         case_sensitive: caseSensitive,
+        hide_joins_quits: hideJoinsQuits,
         date_from: dateFrom,
         date_to: dateTo,
       })
