@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CMDR-Lookup · Fuel Rats</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>CMDR-Lookup</h1>
+    <div id="auth">
+      <span id="auth-state">Nicht angemeldet</span>
+      <button id="login" type="button">Bei Fuel Rats anmelden</button>
+      <button id="logout" type="button" hidden>Abmelden</button>
+    </div>
+  </header>
+
+  <p id="auth-msg" class="notice" hidden></p>
+
+  <details id="manual-token">
+    <summary>Token manuell einfügen</summary>
+    <form id="token-form">
+      <input id="token-input" type="password" placeholder="Bearer-Token" autocomplete="off">
+      <button type="submit">Speichern</button>
+    </form>
+  </details>
+
+  <form id="search">
+    <input id="cmdr" type="search" placeholder="CMDR-Name" autocomplete="off" autofocus required>
+    <button type="submit">Suchen</button>
+    <label><input id="fuzzy" type="checkbox"> Teilsuche</label>
+    <label><input id="open" type="checkbox"> auch offene Fälle</label>
+  </form>
+
+  <p id="status" role="status"></p>
+  <div id="results"></div>
+
+  <footer>
+    Ein Treffer bedeutet nur „wahrscheinlich schon mal Client“: client und clientNick sind Freitext, es gibt kein Konto dahinter.
+  </footer>
+
+  <script>
+    // Ohne den lokalen Server (Datei direkt im Browser geöffnet) lädt app.js nicht.
+    if (location.protocol === 'file:') {
+      var m = document.getElementById('auth-msg');
+      m.hidden = false;
+      m.textContent = 'Diese Seite muss über den lokalen Server laufen: im Ordner FR_API "npm start" ausführen und dann http://localhost:5173 öffnen.';
+    }
+  </script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
