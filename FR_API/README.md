@@ -1,60 +1,60 @@
-# FR_API – CMDR-Lookup
+# FR_API – CMDR Lookup
 
-Findet heraus, ob ein CMDR schon einmal Client bei den Fuel Rats war: Eckdaten der früheren Fälle plus Link zum Paperwork.
-Läuft eigenständig, ohne IRC-Bridge. Es braucht also keinen TCP-Server im IRC-Client.
+Finds out whether a CMDR has been a Fuel Rats client before: key details of earlier cases plus a link to the paperwork.
+Runs on its own, without an IRC bridge, so your IRC client doesn't need a TCP server.
 
-Es gibt zwei Wege, die dieselbe Logik (`lib/lookup.mjs`) nutzen:
+There are two ways to use it, both built on the same logic (`lib/lookup.mjs`):
 
-- **Webseite** auf `http://localhost:5173` mit Fuel-Rats-Login
-- **CLI** `cmdr-lookup <Name>`
+- **Web page** at `http://localhost:5173` with Fuel Rats login
+- **CLI** `cmdr-lookup <name>`
 
-Keine Abhängigkeiten, nur Node.js ab Version 18.
+No dependencies, only Node.js 18 or later.
 
-## Einrichten
+## Setup
 
 ```sh
 cp config.example.json config.json
 ```
 
-In `config.json` die OAuth-`clientId` eintragen.
+Enter your OAuth `clientId` in `config.json`.
 
-Die Client-ID bekommst du nicht beim Login, der Login setzt sie voraus. Sie gehört zu einer bei den Fuel Rats registrierten Anwendung, und die musst du dir selbst beim Fuel Rats Tech Team besorgen. Gib dabei als Redirect-URI `http://localhost:<port>/callback` an, also mit dem Standard-Port `http://localhost:5173/callback`. Der Login funktioniert nur, wenn genau diese Redirect-URI für deine Client-ID hinterlegt ist. Wenn du einen anderen Port brauchst, stell ihn in `config.json` unter `port` ein und lass die Redirect-URI entsprechend eintragen.
+You don't get the client ID by logging in; the login needs it first. It belongs to an application registered with the Fuel Rats, and you have to request one yourself from the Fuel Rats Tech Team. Give them `http://localhost:<port>/callback` as the redirect URI, which with the default port is `http://localhost:5173/callback`. Login only works if exactly this redirect URI is registered for your client ID. If you need a different port, set `port` in `config.json` and have the redirect URI registered to match.
 
-Die Seite muss über `npm start` laufen. Direkt als Datei geöffnet (`file://…`) funktioniert sie nicht.
+The page has to be served by `npm start`. Opening it directly as a file (`file://…`) does not work.
 
-Ohne Client-ID geht es auch: Token auf der Webseite unter „Token manuell einfügen“ eintragen, oder für die CLI `FR_TOKEN` setzen.
+It also works without a client ID: paste a token on the web page under "Token manuell einfügen", or set `FR_TOKEN` for the CLI.
 
-## Webseite
+## Web page
 
 ```sh
 npm start
 ```
 
-Dann `http://localhost:5173` öffnen, anmelden und den Namen suchen.
-Mit `http://localhost:5173/?cmdr=NAME` wird direkt gesucht, zum Beispiel als Lesezeichen oder als Link aus dem IRC-Client.
+Then open `http://localhost:5173`, log in and search for the name.
+`http://localhost:5173/?cmdr=NAME` searches right away, e.g. as a bookmark or as a link from your IRC client.
 
-Nach dem Login legt die Seite den Token zusätzlich in `~/.config/fr-api/token` (Rechte 600) ab, damit die CLI ihn mitbenutzen kann.
-Die API-Aufrufe der Seite laufen über den lokalen Server (`/api/rescues`). Deshalb spielt CORS keine Rolle. Der Server lauscht nur auf 127.0.0.1.
+After login the page also stores the token in `~/.config/fr-api/token` (mode 600), so the CLI can use it too.
+The page's API calls go through the local server (`/api/rescues`), so CORS doesn't matter. The server only listens on 127.0.0.1.
 
 ## CLI
 
 ```sh
 node bin/cmdr-lookup.mjs "CMDR Name"
-# oder einmal global verlinken:
+# or link it globally once:
 npm link && cmdr-lookup "CMDR Name"
 ```
 
-| Option | Wirkung |
+| Option | Effect |
 |---|---|
-| `-f`, `--fuzzy` | Teilsuche statt exaktem Namen |
-| `-a`, `--all` | auch offene Fälle anzeigen |
-| `-n`, `--limit N` | höchstens N Fälle (Standard 10, max. 100) |
-| `--json` | Ausgabe als JSON |
+| `-f`, `--fuzzy` | partial match instead of the exact name |
+| `-a`, `--all` | also show open cases |
+| `-n`, `--limit N` | at most N cases (default 10, max. 100) |
+| `--json` | output as JSON |
 
-Mehrere Namen (z. B. CMDR-Name und IRC-Nick) können zusammen übergeben werden.
-Token: `FR_TOKEN` oder `~/.config/fr-api/token`. Exit-Code 0 = Fälle gefunden, 1 = keine, 2 = Fehler.
+Several names (e.g. CMDR name and IRC nick) can be passed together.
+Token: `FR_TOKEN` or `~/.config/fr-api/token`. Exit code 0 = cases found, 1 = none, 2 = error.
 
-## So fragt es die API
+## How it queries the API
 
 ```
 GET https://api.fuelrats.com/rescues
@@ -63,12 +63,12 @@ GET https://api.fuelrats.com/rescues
 Authorization: Bearer <token>
 ```
 
-- Gesucht wird in `client` und `clientNick`, weil beide Freitext sind und oft voneinander abweichen. `iLike` ohne `%` ist exakt, aber unabhängig von Groß-/Kleinschreibung.
-- Standardmäßig werden nur Fälle mit `status == closed` gezeigt.
+- It searches both `client` and `clientNick`, because both are free text and often differ. `iLike` without `%` is an exact match, but case-insensitive.
+- By default only cases with `status == closed` are shown.
 - Paperwork: `https://fuelrats.com/paperwork/<rescue-id>`
-- Login: OAuth2 Implicit Grant über `https://fuelrats.com/authorize`, Scope `openid profile rescues.read`. Fuel Rats liefert den Token im Query-String von `/callback`, nicht im Fragment.
+- Login: OAuth2 implicit grant via `https://fuelrats.com/authorize`, scope `openid profile rescues.read`. Fuel Rats returns the token in the query string of `/callback`, not in the fragment.
 
-Ein Treffer bedeutet nur „wahrscheinlich schon mal Client“. Es gibt kein Konto hinter einem Client.
+A match only means "probably a client before". There is no account behind a client.
 
 ## Tests
 
